@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1d3a">
 <title>Tarjeta navideña pixel</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
 :root{--bg:#e9eef7;--box:#fffaf0;--ink:#2b1a14;--red:#d62828;--line:#2b1a14;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070d18;--box:#1d1a26;--ink:#f5e9d6;--line:#f5e9d6}}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{margin:0;min-height:100%}
+body{min-height:100dvh}
 body{background:var(--bg);font-family:"Press Start 2P",ui-monospace,Menlo,Consolas,monospace;color:var(--ink);display:flex;justify-content:center}
 .app{width:100%;max-width:560px;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:center;position:relative}
 canvas{width:100%;display:block;image-rendering:pixelated;border:4px solid var(--line);box-shadow:4px 4px 0 var(--line)}
@@ -21,18 +23,25 @@ canvas{width:100%;display:block;image-rendering:pixelated;border:4px solid var(-
 .dots i.on{background:var(--red)}
 button{font:inherit;font-size:.7rem;background:var(--red);color:#fff;border:4px solid var(--line);box-shadow:3px 3px 0 var(--line);padding:12px 14px;cursor:pointer}
 button:active{transform:translate(3px,3px);box-shadow:none}
-.cover{position:fixed;inset:0;z-index:5;background:#b3162c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:24px;cursor:pointer;transition:opacity .5s}
+.cover{position:fixed;inset:0;z-index:5;background:#b3162c;color:#fff;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;transition:opacity .5s}
 .cover.hide{opacity:0;pointer-events:none}
 .cover h1{font-size:1.3rem;line-height:1.6;margin:0;text-shadow:3px 3px 0 #5a0a16}
 .cover label{font-size:.6rem;line-height:1.8;max-width:300px}
-.cover input{font:inherit;font-size:.8rem;width:min(80vw,300px);padding:12px;text-align:center;background:#fff;color:#2b1a14;border:4px solid #2b1a14;border-radius:0;outline:none}
+.cover input{font:16px system-ui,Arial,sans-serif;width:min(80vw,300px);padding:12px;text-align:center;background:#fff;color:#2b1a14;border:4px solid #2b1a14;border-radius:0;outline:none}
 .cover input:focus{border-color:#ffd34d}
+.cover textarea{font:16px/1.4 system-ui,Arial,sans-serif;width:min(80vw,300px);padding:12px;text-align:center;background:#fff;color:#2b1a14;border:4px solid #2b1a14;border-radius:0;outline:none;resize:none}
+.cover textarea:focus{border-color:#ffd34d}
 .cover button{background:#ffd34d;color:#2b1a14}
 .cover canvas{width:128px;border:0;box-shadow:none;height:auto}
+button,input,textarea{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cover>:first-child{margin-top:auto}
+.cover>:last-child{margin-bottom:auto}
+@media (max-width:400px){.msg{font-size:.62rem;padding:12px;min-height:170px}button{font-size:.6rem;padding:10px}.cover h1{font-size:1.05rem}}
+@media (max-height:700px){.cover canvas{width:80px}}
 </style>
 </head>
 <body>
-<div class="cover" id="cover"><canvas id="ic" width="32" height="32"></canvas><h1>FELIZ<br>NAVIDAD</h1><label for="nm">¿PARA QUIÉN ES LA TARJETA?</label><input id="nm" maxlength="20" placeholder="Escribe un nombre" autocomplete="off"><button id="go">ABRIR ▶</button></div>
+<div class="cover" id="cover"><canvas id="ic" width="32" height="32"></canvas><h1>FELIZ<br>NAVIDAD</h1><label for="nm">¿PARA QUIÉN ES LA TARJETA?</label><input id="nm" maxlength="20" placeholder="Escribe un nombre" autocomplete="off"><textarea id="cm" maxlength="140" rows="3" placeholder="Mensaje personalizado (opcional)"></textarea><button id="go">ABRIR ▶</button></div>
 <div class="app">
   <canvas id="c" width="160" height="90"></canvas>
   <div class="msg" id="msg"><b id="ttl"></b><span id="txt"></span></div>
@@ -71,7 +80,7 @@ function newVariant(){
   back:[[r(6,30),GY-4,r(3,6)],[r(44,66),GY-6,r(3,6)],[r(100,125),GY-5,r(3,6)]],
   front:[[r(14,40),GY+10,r(5,8)],[r(125,150),GY+8,r(5,8)]]
  });
- ord=sh([0,1,2,3,4]);actOrd=sh([0,1,2,3,4]);
+ ord=sh([0,1,2,3,4]);actOrd=sh([0,1,2,3,4]);if(MSG.length>5){ord.unshift(5);actOrd.unshift(1)}
  const PL=[
   {bd:'#2f6fd0',sl:'#2559a8',hat:'#d62828',leg:'#3b2a5a',skin:'#f2c08f'},
   {bd:'#2a9a4e',sl:'#1f7a3d',hat:'#e8b923',leg:'#5a3a1e',skin:'#c68a5a'},
@@ -196,29 +205,34 @@ function show(i){
   document.getElementById('nx').textContent=i==MSG.length-1?'OTRA VEZ ↻':'SIGUIENTE ▶';
   [...dots.children].forEach((d,k)=>d.classList.toggle('on',k==i));
   ttl.textContent=MSG[ord[i]][0];txt.textContent='';
-  let n=0;const s=(nm?nm+': ':'')+MSG[ord[i]][1];
+  let n=0;const s=(nm&&ord[i]!==5?nm+': ':'')+MSG[ord[i]][1];
   typeT=setInterval(()=>{txt.textContent=s.slice(0,++n);if(n>=s.length)clearInterval(typeT)},40);
 }
 let cur=0;show(0);
 document.getElementById('nx').addEventListener('click',()=>{if(cur==MSG.length-1){cv.classList.remove('hide');return}cur++;show(cur)});
 
 // ===== Música: tu propio MP3 en public/musica.mp3 =====
-const bg=new Audio('/musica.mp3');bg.loop=true;bg.volume=.6;let musicOn=false;
+const bg=new Audio('/musica.mp3');bg.loop=true;bg.preload='auto';bg.volume=.6;let musicOn=false;
 function setMu(){document.getElementById('mu').textContent='MÚSICA: '+(musicOn?'SÍ':'NO')}
 function startMusic(){bg.play().then(()=>{musicOn=true;setMu()}).catch(()=>{musicOn=false;setMu()})}
 function stopMusic(){bg.pause();musicOn=false;setMu()}
 document.getElementById('mu').addEventListener('click',()=>musicOn?stopMusic():startMusic());
+let wasOn=false;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(musicOn){bg.pause();wasOn=true}}
+  else if(wasOn){bg.play().catch(()=>{});wasOn=false}
+});
 const cv=document.getElementById('cover');
-let cardId=null,savedName='';
+let cardId=null,savedName='',custom='';
 async function saveCard(){
-  if(!nm||(cardId&&savedName===nm))return;
+  if(!nm||(cardId&&savedName===nm+'|'+custom))return;
   try{
-    const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm})});
+    const r=await fetch('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,message:custom})});
     const d=await r.json();
-    if(d.id){cardId=d.id;savedName=nm;history.replaceState(null,'','/c/'+d.id);document.getElementById('sh').style.display='block'}
+    if(d.id){cardId=d.id;savedName=nm+'|'+custom;history.replaceState(null,'','/c/'+d.id);document.getElementById('sh').style.display='block'}
   }catch(e){}
 }
-function openIt(){nm=document.getElementById('nm').value.trim().slice(0,20);newVariant();startMusic();cv.classList.add('hide');cur=0;show(0);saveCard()}
+function openIt(){nm=document.getElementById('nm').value.trim().slice(0,20);custom=document.getElementById('cm').value.trim().slice(0,140);MSG.length=5;if(custom)MSG.push(['Mensaje especial',custom]);dots.innerHTML='';MSG.forEach(()=>dots.appendChild(document.createElement('i')));newVariant();startMusic();cv.classList.add('hide');cur=0;show(0);saveCard()}
 document.getElementById('sh').addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(location.href);e.target.textContent='¡COPIADO!';setTimeout(()=>e.target.textContent='COPIAR ENLACE',1500)}
   catch(_){prompt('Copia este enlace:',location.href)}
@@ -227,8 +241,8 @@ document.getElementById('sh').addEventListener('click',async e=>{
   const m=location.pathname.match(/^\/c\/([A-Za-z0-9_-]{4,20})$/);if(!m)return;
   try{
     const r=await fetch('/api/cards/'+m[1]);if(!r.ok)return;
-    const d=await r.json();cardId=m[1];savedName=d.name;
-    const i=document.getElementById('nm');i.value=d.name;i.readOnly=true;
+    const d=await r.json();cardId=m[1];savedName=d.name+'|'+(d.message||'');
+    const i=document.getElementById('nm');i.value=d.name;i.readOnly=true;const c2=document.getElementById('cm');c2.value=d.message||'';c2.readOnly=true;c2.style.display=d.message?'block':'none';
     document.querySelector('.cover label').textContent='ESTA TARJETA ES PARA:';
     document.getElementById('sh').style.display='block';
   }catch(e){}
