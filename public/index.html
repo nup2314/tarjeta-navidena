@@ -41,7 +41,7 @@ button,input,textarea{touch-action:manipulation;-webkit-tap-highlight-color:tran
 </style>
 </head>
 <body>
-<div class="cover" id="cover"><canvas id="ic" width="32" height="32"></canvas><h1>FELIZ<br>NAVIDAD</h1><label for="nm">¿PARA QUIÉN ES LA TARJETA?</label><input id="nm" maxlength="20" placeholder="Escribe un nombre" autocomplete="off"><textarea id="cm" maxlength="140" rows="3" placeholder="Mensaje personalizado (opcional)"></textarea><button id="go">ABRIR ▶</button><button id="mine" style="display:none">CREAR MI TARJETA</button></div>
+<div class="cover" id="cover"><canvas id="ic" width="32" height="32"></canvas><h1>FELIZ<br>NAVIDAD</h1><label for="nm">¿PARA QUIÉN ES LA TARJETA?</label><input id="nm" maxlength="20" placeholder="Escribe un nombre" autocomplete="off"><textarea id="cm" maxlength="140" rows="3" placeholder="Mensaje personalizado (opcional)"></textarea><button id="go">ABRIR ▶</button></div>
 <div class="app">
   <canvas id="c" width="160" height="90"></canvas>
   <div class="msg" id="msg"><b id="ttl"></b><span id="txt"></span></div>
@@ -239,13 +239,18 @@ document.getElementById('sh').addEventListener('click',async e=>{
 });
 (async()=>{
   const m=location.pathname.match(/^\/c\/([A-Za-z0-9_-]{4,20})$/);if(!m)return;
+  const $=id=>document.getElementById(id),lab=document.querySelector('.cover label'),ask=lab.textContent;
+  const hideF=v=>['nm','cm','go'].forEach(k=>$(k).style.display=v?'none':'');
+  hideF(true);lab.textContent='CARGANDO TU TARJETA...';
   try{
-    const r=await fetch('/api/cards/'+m[1]);if(!r.ok)return;
+    const r=await fetch('/api/cards/'+m[1]);if(!r.ok)throw 0;
     const d=await r.json();cardId=m[1];savedName=d.name+'|'+(d.message||'');
-    const i=document.getElementById('nm');i.value=d.name;i.readOnly=true;const c2=document.getElementById('cm');c2.value=d.message||'';c2.readOnly=true;c2.style.display=d.message?'block':'none';
-    document.querySelector('.cover label').textContent='ESTA TARJETA ES PARA:';const mine=document.getElementById('mine');mine.style.display='block';mine.addEventListener('click',()=>{location.href='/'});
-    document.getElementById('sh').style.display='block';
-  }catch(e){}
+    hideF(false);$('nm').value=d.name;$('nm').readOnly=true;
+    $('cm').value=d.message||'';$('cm').readOnly=true;$('cm').style.display=d.message?'':'none';
+    lab.textContent='ESTA TARJETA ES PARA:';$('sh').style.display='block';
+    openIt();
+    document.addEventListener('pointerdown',e=>{if(!musicOn&&e.target.id!=='mu')startMusic()},{once:true});
+  }catch(e){hideF(false);lab.textContent=ask}
 })();
 document.getElementById('go').addEventListener('click',openIt);
 document.getElementById('nm').addEventListener('keydown',e=>{if(e.key==='Enter')openIt()});
